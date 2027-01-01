@@ -29,3 +29,22 @@ func moveMenuTitle(for files: [URL]) -> String? {
     let label = name.count > 40 ? String(name.prefix(24)) + "…" + name.suffix(15) : name
     return String(format: NSLocalizedString("Move “%@” Here", comment: ""), label)
 }
+
+// Clipboard counts can repeat after login. Scope the last handoff to the
+// running Finder instance and never persist filenames or clipboard contents.
+struct MoveHistory {
+    let defaults: UserDefaults
+    let finderPID: pid_t
+    private let key = "LastFinderMove"
+
+    func consumed(_ generation: Int) -> Bool {
+        guard let last = defaults.dictionary(forKey: key),
+              let uptime = last["uptime"] as? Double,
+              uptime <= ProcessInfo.processInfo.systemUptime else { return false }
+        return last["pid"] as? Int == Int(finderPID) && last["generation"] as? Int == generation
+    }
+
+    func recordHandoff(_ generation: Int) {
+        defaults.set(["pid": Int(finderPID), "uptime": ProcessInfo.processInfo.systemUptime, "generation": generation], forKey: key)
+    }
+}

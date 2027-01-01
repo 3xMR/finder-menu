@@ -1,1 +1,1 @@
-"NSAppleEventsUsageDescription" = "Finder Menu нужно управлять Finder, чтобы открывать в окне родительскую папку.";
+"NSAppleEventsUsageDescription" = "Finder Menu проверяет папку назначения и открывает родительскую папку.";

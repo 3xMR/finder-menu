@@ -1,1 +1,1 @@
-"NSAppleEventsUsageDescription" = "Finder Menu muss den Finder steuern, um zum übergeordneten Ordner zu wechseln.";
+"NSAppleEventsUsageDescription" = "Finder Menu prüft den Zielordner und öffnet den übergeordneten Ordner.";

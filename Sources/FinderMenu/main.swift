@@ -27,13 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // Never fall back to a parent if the destination disappeared or became a file.
                 guard dir == path, !isHidden("move"),
                       let value = c.queryItems?.first(where: { $0.name == "generation" })?.value,
-                      let generation = Int(value),
-                      let files = copiedFiles(on: .general, generation: generation) else {
+                      let generation = Int(value) else {
                     NSSound.beep()
                     continue
                 }
                 do {
-                    try moveFiles(files, into: URL(fileURLWithPath: dir))
+                    try requestFinderMove(to: dir, generation: generation)
                 } catch {
                     NSApp.activate(ignoringOtherApps: true)
                     NSAlert(error: error).runModal()

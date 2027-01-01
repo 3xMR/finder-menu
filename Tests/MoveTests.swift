@@ -1,32 +1,14 @@
 import Cocoa
 
-func testMove() throws {
-    let fm = FileManager.default
-    let root = URL(fileURLWithPath: try makeTempFolder())
-    let dest = root.appendingPathComponent("dest")
-    let folder = root.appendingPathComponent("folder")
-    let file = root.appendingPathComponent("a & b.txt")
-    let child = folder.appendingPathComponent("child")
-    for dir in [dest, child] { try fm.createDirectory(at: dir, withIntermediateDirectories: true) }
-    let bytes = Data("contents".utf8)
-    try bytes.write(to: file)
-    let conflict = dest.appendingPathComponent(file.lastPathComponent)
-    try Data().write(to: conflict)
-    do {
-        try moveFiles([folder, file], into: dest)
-        check(false, "accepted conflict")
-    } catch { }
-    check(fm.fileExists(atPath: folder.path), "partial move on conflict")
-    checkEqual(try Data(contentsOf: conflict), Data())
-    try fm.removeItem(at: conflict)
-    do {
-        try moveFiles([folder], into: child)
-        check(false, "accepted recursive move")
-    } catch { }
-    try moveFiles([folder, file], into: dest)
-    check(!fm.fileExists(atPath: folder.path) && !fm.fileExists(atPath: file.path), "originals remain")
-    check(fm.fileExists(atPath: dest.appendingPathComponent("folder/child").path), "folder missing")
-    checkEqual(try Data(contentsOf: conflict), bytes)
+func testMoveDestination() {
+    let path = "/Users/example/Work & Files"
+    check(matchesMoveDestination(path, insertionPath: path + "/"), "folder with trailing slash")
+    check(!matchesMoveDestination(path, insertionPath: nil), "missing target")
+    check(!matchesMoveDestination(path, insertionPath: path.lowercased()), "different case")
+    check(!matchesMoveDestination(path, insertionPath: "/Users/example/Other"), "different tab")
+    check(!matchesMoveDestination(path, insertionPath: "file://other/Users/example/Work & Files"), "non-path")
+    check(matchesMoveDestination("/", insertionPath: "/"), "root")
+    check(!matchesMoveDestination(path, insertionPath: path + "/child"), "nested folder")
 }
 
 func testMoveMenu() throws {
@@ -56,4 +38,28 @@ func testMoveTitles() {
     let long = String(repeating: "🍎", count: 40) + ".xlsx"
     let short = String(repeating: "🍎", count: 24) + "…" + String(repeating: "🍎", count: 10) + ".xlsx"
     checkEqual(moveMenuTitle(for: [file(long)]), "Move “\(short)” Here")
+}
+
+func testSingleUseMove() throws {
+    let suite = "FinderMenuTests.\(UUID().uuidString)"
+    let helper = UserDefaults(suiteName: suite)!
+    defer { helper.removePersistentDomain(forName: suite) }
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let url = URL(fileURLWithPath: try makeTempFolder())
+    board.clearContents()
+    check(board.writeObjects([url as NSURL]), "copy failed")
+    let first = board.changeCount
+    let history = MoveHistory(defaults: helper, finderPID: 123)
+    check(!history.consumed(first), "first copy hidden before handoff")
+    history.recordHandoff(first)
+    let menu = MoveHistory(defaults: UserDefaults(suiteName: suite)!, finderPID: 123)
+    check(menu.consumed(first), "menu still available after handoff")
+    check(history.consumed(first), "helper would accept duplicate request")
+    checkEqual(copiedFiles(on: board, generation: first)?.first?.path, url.path)
+    check(!MoveHistory(defaults: helper, finderPID: 456).consumed(first),
+          "reused clipboard count hidden in a new Finder session")
+    board.clearContents()
+    check(board.writeObjects([url as NSURL]), "recopy failed")
+    check(!menu.consumed(board.changeCount), "copying the same item again should restore Move")
 }

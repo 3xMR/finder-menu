@@ -69,3 +69,9 @@
 "Move" = "Переместить";
 "Move “%@” Here" = "Переместить «%@» сюда";
 "Move %@ Items Here" = "Переместить сюда (объектов: %@)";
+"Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again." = "Разрешите Finder Menu доступ в разделе Системные настройки → Конфиденциальность и безопасность → Универсальный доступ и повторите попытку.";
+"Move stopped. Check the copied items and press ⌥⌘V in the destination folder." = "Перемещение остановлено. Проверьте скопированные объекты и нажмите ⌥⌘V в папке назначения.";
+"Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation." = "Разрешите Finder Menu управлять Finder в разделе Системные настройки → Конфиденциальность и безопасность → Автоматизация.";
+"Copy the items again before choosing Move." = "Скопируйте объекты ещё раз перед перемещением.";
+"Bring Finder to the front and finish editing any text before choosing Move." = "Активируйте Finder и завершите редактирование текста.";
+"Finder could not confirm the destination. Open the folder and press ⌥⌘V." = "Папка назначения не подтверждена. Откройте её и нажмите ⌥⌘V.";

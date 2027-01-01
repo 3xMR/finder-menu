@@ -69,3 +69,9 @@
 "Move" = "移动";
 "Move “%@” Here" = "将“%@”移到这里";
 "Move %@ Items Here" = "将 %@ 个项目移到这里";
+"Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again." = "请在“系统设置 → 隐私与安全性 → 辅助功能”中允许 Finder Menu，然后重试。";
+"Move stopped. Check the copied items and press ⌥⌘V in the destination folder." = "移动已停止。请检查拷贝的项目，并在目标文件夹中按 ⌥⌘V。";
+"Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation." = "请在“系统设置 → 隐私与安全性 → 自动化”中允许 Finder Menu 控制“访达”。";
+"Copy the items again before choosing Move." = "请重新拷贝项目后再移动。";
+"Bring Finder to the front and finish editing any text before choosing Move." = "请将“访达”置于前台并结束文本编辑。";
+"Finder could not confirm the destination. Open the folder and press ⌥⌘V." = "无法确认目标位置。请打开目标文件夹并按 ⌥⌘V。";

@@ -1,1 +1,1 @@
-"NSAppleEventsUsageDescription" = "برای انتقال پنجره به پوشه والد، Finder Menu باید Finder را کنترل کند.";
+"NSAppleEventsUsageDescription" = "Finder Menu برای بررسی مقصد و باز کردن پوشه والد به کنترل Finder نیاز دارد.";

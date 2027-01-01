@@ -69,3 +69,9 @@
 "Move" = "Move";
 "Move “%@” Here" = "Move “%@” Here";
 "Move %@ Items Here" = "Move %@ Items Here";
+"Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again." = "Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again.";
+"Move stopped. Check the copied items and press ⌥⌘V in the destination folder." = "Move stopped. Check the copied items and press ⌥⌘V in the destination folder.";
+"Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation." = "Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation.";
+"Copy the items again before choosing Move." = "Copy the items again before choosing Move.";
+"Bring Finder to the front and finish editing any text before choosing Move." = "Bring Finder to the front and finish editing any text before choosing Move.";
+"Finder could not confirm the destination. Open the folder and press ⌥⌘V." = "Finder could not confirm the destination. Open the folder and press ⌥⌘V.";

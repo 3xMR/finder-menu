@@ -69,3 +69,9 @@
 "Move" = "Bewegen";
 "Move “%@” Here" = "„%@“ hierher bewegen";
 "Move %@ Items Here" = "%@ Objekte hierher bewegen";
+"Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again." = "Erlaube Finder Menu unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen und versuche es erneut.";
+"Move stopped. Check the copied items and press ⌥⌘V in the destination folder." = "Bewegen gestoppt. Überprüfe die kopierten Objekte und drücke im Zielordner ⌥⌘V.";
+"Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation." = "Erlaube Finder Menu unter Systemeinstellungen → Datenschutz & Sicherheit → Automation, den Finder zu steuern.";
+"Copy the items again before choosing Move." = "Kopiere die Objekte vor dem Bewegen erneut.";
+"Bring Finder to the front and finish editing any text before choosing Move." = "Aktiviere den Finder und beende die Texteingabe.";
+"Finder could not confirm the destination. Open the folder and press ⌥⌘V." = "Ziel unbestätigt. Öffne den Zielordner und drücke ⌥⌘V.";

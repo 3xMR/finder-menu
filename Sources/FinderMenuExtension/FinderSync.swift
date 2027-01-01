@@ -51,6 +51,8 @@ class FinderMenuSync: FIFinderSync {
                 guard menuKind == .contextualMenuForContainer, !Self.inOpenOrSaveDialog,
                       currentFolder?.isFileURL == true, board.types?.contains(.fileURL) == true else { continue }
                 let generation = board.changeCount
+                if let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first,
+                   MoveHistory(defaults: settings, finderPID: finder.processIdentifier).consumed(generation) { continue }
                 guard let files = copiedFiles(on: board, generation: generation),
                       let title = moveMenuTitle(for: files) else { continue }
                 entry.title = title
@@ -258,6 +260,14 @@ class FinderMenuSync: FIFinderSync {
         let items = [("path", path), ("app", app), ("template", template), ("generation", generation.map(String.init))]
             .compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
         if !items.isEmpty { c.queryItems = items }
-        if let url = c.url { NSWorkspace.shared.open(url) }
+        guard let url = c.url else { return }
+        if action == "move" {
+            // The clicked Finder window must retain keyboard focus.
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = false
+            NSWorkspace.shared.open(url, configuration: config)
+        } else {
+            NSWorkspace.shared.open(url)
+        }
     }
 }

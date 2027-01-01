@@ -69,3 +69,9 @@
 "Move" = "انتقال";
 "Move “%@” Here" = "انتقال «%@» به اینجا";
 "Move %@ Items Here" = "انتقال %@ مورد به اینجا";
+"Allow Finder Menu in System Settings → Privacy & Security → Accessibility, then try Move again." = "در تنظیمات سیستم ← حریم خصوصی و امنیت ← دسترسی‌پذیری به Finder Menu اجازه دهید و دوباره تلاش کنید.";
+"Move stopped. Check the copied items and press ⌥⌘V in the destination folder." = "انتقال متوقف شد. موارد کپی‌شده را بررسی کنید و در پوشه مقصد ⌥⌘V را بزنید.";
+"Allow Finder Menu to control Finder in System Settings → Privacy & Security → Automation." = "در تنظیمات سیستم ← حریم خصوصی و امنیت ← خودکارسازی به Finder Menu اجازه کنترل Finder بدهید.";
+"Copy the items again before choosing Move." = "پیش از انتقال موارد را دوباره کپی کنید.";
+"Bring Finder to the front and finish editing any text before choosing Move." = "Finder را فعال کنید و ویرایش متن را تمام کنید.";
+"Finder could not confirm the destination. Open the folder and press ⌥⌘V." = "مقصد تأیید نشد. پوشه را باز کنید و ⌥⌘V را بزنید.";

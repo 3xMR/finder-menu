@@ -329,6 +329,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+// Launch via open so macOS evaluates the app's own Accessibility grant.
+if CommandLine.arguments.contains("--accessibility-status") {
+    let granted = AXIsProcessTrusted()
+    print(granted ? "granted" : "not granted")
+    exit(granted ? EXIT_SUCCESS : EXIT_FAILURE)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

@@ -112,6 +112,21 @@ Imported content is stored in `~/Library/Application Support/local.findermenu/Do
 
 ## Install
 
+### Optional persistent signing for local builds
+
+For repeated updates on the same Mac, run these commands from a trusted checkout as your normal user.
+
+```bash
+./scripts/setup-signing.sh
+./install.sh
+```
+
+Setup creates a self-signed **Finder Menu Local Signing** certificate valid for ten years. Approve the macOS trust prompt for code signing in your user account. The private key is imported as non-extractable in your default keychain. The installer uses the public certificate fingerprint in `~/Library/Application Support/local.findermenu/signing-identity` for both the app and Finder extension. Keep the keychain entry. A replacement certificate has a different identity.
+
+After switching from ad hoc signing, remove the old Finder Menu entry from **System Settings → Privacy & Security → Accessibility**, then add and enable `~/Applications/Finder Menu.app`. Run `./scripts/check-accessibility.sh` to check the installed app’s permission without prompting. Automation may also need approval. Future source updates use `./install.sh` as usual. Setup is per user and per Mac. A missing configured identity stops the build. Only run signing scripts from sources you trust.
+
+### Other installation options
+
 **With Homebrew:**
 
 ```bash
@@ -207,7 +222,7 @@ From source:
 
 - **Menu items don't appear:** hold ⌥, right-click Finder in the Dock and choose **Relaunch**. Also check that **Finder Menu** is turned on under System Settings → General → Login Items & Extensions → Finder extensions.
 - **Menu items don't appear in OneDrive, Dropbox, Google Drive or iCloud Drive folders:** a macOS limitation. These apps sync through Apple's File Provider, and Finder doesn't show other apps' Finder extension menus in their folders, so other right-click menu apps are missing there too. [#29](https://github.com/nikgrbn/finder-menu/issues/29) has the details, and ideas for a way around it are welcome there.
-- **Asked for permission again after reinstalling:** expected. Every build is signed locally with a new signature, so macOS asks again.
+- **Asked for permission again after reinstalling:** ad hoc builds can lose permissions. See [persistent signing](#optional-persistent-signing-for-local-builds).
 - **A drive shows the Finder Menu icon in Finder's sidebar:** expected. Finder gives every drive a Finder extension works on that app's icon, except the startup disk, so the menu can't appear on a drive without it. It's only the icon. If it bothers you, untick **Also on external and network drives** in [settings](#settings), which also takes the menu off those drives. [#14](https://github.com/nikgrbn/finder-menu/issues/14) has the details, and ideas for a way around it are welcome there.
 
 ## How it works
@@ -233,7 +248,7 @@ You build Finder Menu yourself from this source, so there's no downloaded app to
 - **The helper only acts when you pick a menu item or import a template in settings.** For Move, it reads file URLs from the unchanged clipboard and requests Finder’s Move command. It also creates an empty file or copies saved document contents (never overwriting anything), opens a terminal or an app in a folder, or moves the Finder window up a level. Imported document copies remain on your Mac; their contents are not available to the Finder extension.
 - **Links from other apps are ignored.** The extension sends actions to the helper as `findermenu://` links. Other apps can send those links too, and so can a website after your browser asks you. Opening a folder they choose in a terminal or IDE could run code from it, so the helper checks the code signature of whatever sent each link and ignores any that didn't come from its own Finder extension. On top of that, it only acts on folders that exist, only opens apps from its built-in IDE list (or one you pick yourself), asks before a custom New File, and for templates only uses a file name you already saved (never taken from the URL).
 - **Permissions.** Go to Parent Folder asks to control Finder. Move uses Automation to check Finder’s insertion location and Accessibility to send the shortcut. No keyboard listener runs.
-- **Signed locally, not notarized.** `install.sh` signs the build on your Mac ("Sign to Run Locally"). It isn't notarized by Apple, because there's no download for Apple to check.
+- **Signed locally, not notarized.** `install.sh` uses your configured local certificate or ad hoc signing on an unconfigured Mac. It isn't notarized by Apple, because there's no download for Apple to check.
 
 Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 

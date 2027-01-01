@@ -29,7 +29,25 @@ xcrun swiftc -swift-version 5 -O -sdk "$SDK" -target "$TARGET" \
   -module-name FinderMenu -framework Cocoa \
   Sources/FinderMenu/*.swift Sources/Shared/*.swift -o "$APP/Contents/MacOS/FinderMenu"
 
-# Ad-hoc signature ("Sign to Run Locally"). Finder extensions must be sandboxed.
-# The linker already ad-hoc signs the binaries, so hide codesign's "replacing existing signature".
-codesign --force -s - --entitlements Resources/Extension.entitlements "$EXT" 2> >(grep -v "replacing existing signature" >&2)
-codesign --force -s - "$APP" 2> >(grep -v "replacing existing signature" >&2)
+# Pin the exact certificate, including when another certificate has the same name.
+# Existing source builds and CI can still run ad hoc until setup is requested.
+pin="$HOME/Library/Application Support/local.findermenu/signing-identity"
+identity=-
+if [[ -e "$pin" ]]; then
+    identity=$(cat "$pin")
+    if ! [[ "$identity" =~ ^[0-9A-F]{40}$ ]] ||
+       ! security find-identity -v -p codesigning | grep -F "$identity " >/dev/null; then
+        echo "Finder Menu signing identity unavailable. Check your keychain and run scripts/setup-signing.sh." >&2
+        exit 1
+    fi
+elif security find-certificate -c "Finder Menu Local Signing" >/dev/null 2>&1; then
+    echo "Local certificate found without a configured fingerprint. Run scripts/setup-signing.sh." >&2
+    exit 1
+fi
+codesign --force -s "$identity" --entitlements Resources/Extension.entitlements "$EXT"
+codesign --force -s "$identity" "$APP"
+codesign --verify --deep --strict "$APP"
+if [[ "$identity" != "-" ]]; then
+    codesign --verify -R="identifier \"local.findermenu\" and certificate leaf = H\"$identity\"" "$APP"
+    codesign --verify -R="identifier \"local.findermenu.extension\" and certificate leaf = H\"$identity\"" "$EXT"
+fi

@@ -67,3 +67,5 @@
 "Couldn't import the document template." = "无法导入文档模板。";
 
 "Move" = "移动";
+"Move “%@” Here" = "将“%@”移到这里";
+"Move %@ Items Here" = "将 %@ 个项目移到这里";

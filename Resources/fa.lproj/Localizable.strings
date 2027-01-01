@@ -67,3 +67,5 @@
 "Couldn't import the document template." = "وارد کردن الگوی سند ممکن نبود.";
 
 "Move" = "انتقال";
+"Move “%@” Here" = "انتقال «%@» به اینجا";
+"Move %@ Items Here" = "انتقال %@ مورد به اینجا";

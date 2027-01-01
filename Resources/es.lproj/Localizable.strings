@@ -67,3 +67,5 @@
 "Couldn't import the document template." = "No se pudo importar la plantilla de documento.";
 
 "Move" = "Mover";
+"Move “%@” Here" = "Mover «%@» aquí";
+"Move %@ Items Here" = "Mover %@ elementos aquí";

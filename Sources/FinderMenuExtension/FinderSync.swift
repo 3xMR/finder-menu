@@ -50,10 +50,12 @@ class FinderMenuSync: FIFinderSync {
                 let board = NSPasteboard.general
                 guard menuKind == .contextualMenuForContainer, !Self.inOpenOrSaveDialog,
                       currentFolder?.isFileURL == true, board.types?.contains(.fileURL) == true else { continue }
-                entry.tag = board.changeCount
+                let generation = board.changeCount
+                guard let files = copiedFiles(on: board, generation: generation),
+                      let title = moveMenuTitle(for: files) else { continue }
+                entry.title = title
+                entry.tag = generation
                 entry.action = #selector(moveFiles(_:))
-                entry.keyEquivalent = "x"
-                entry.keyEquivalentModifierMask = .command
             case "terminal": entry.action = #selector(openTerminal(_:))
             case "open-with": entry.submenu = Self.openWithMenu()
             case "copy-path": entry.action = #selector(copyPath(_:))

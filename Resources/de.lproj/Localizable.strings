@@ -67,3 +67,5 @@
 "Couldn't import the document template." = "Die Dokumentvorlage konnte nicht importiert werden.";
 
 "Move" = "Bewegen";
+"Move “%@” Here" = "„%@“ hierher bewegen";
+"Move %@ Items Here" = "%@ Objekte hierher bewegen";

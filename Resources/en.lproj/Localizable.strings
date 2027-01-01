@@ -67,3 +67,5 @@
 "Couldn't import the document template." = "Couldn't import the document template.";
 
 "Move" = "Move";
+"Move “%@” Here" = "Move “%@” Here";
+"Move %@ Items Here" = "Move %@ Items Here";

@@ -81,7 +81,20 @@ On macOS 26 and later the items have icons, like Finder's own. On earlier versio
 1. Tick **Save as template** in the New File dialog.
 2. Next time, pick it under **New File** to create an empty `notes.md` in one click.
 
-If the name is taken, you get `notes 2.md`, like in Finder. **Manage Templates…** removes templates.
+If the name is taken, you get `notes 2.md`, like in Finder. **Manage Templates…** opens the template settings.
+
+### Document templates
+
+An empty file named `Untitled.xlsx`, `Untitled.docx` or `Untitled.pptx` is not a valid Office document. To create real documents, including ones with your preferred starting content or formatting:
+
+1. Make a valid document in the appropriate application (for example, a blank workbook saved as `Blank.xlsx`).
+2. Open **Manage Templates…** (or Finder Menu settings) and select **Import Document Template…**.
+3. Choose that document and give new copies a default filename, such as `Untitled.xlsx`.
+4. Right-click a folder's background and select the imported template under **New File**.
+
+Finder Menu stores a private local copy of the selected file and creates a byte-for-byte copy in the chosen folder, including mounted SMB shares. Moving or editing the original does not affect the imported template. Re-import a document with the same default filename to replace it, or remove it from settings. Existing name-only templates still create empty files, and neither type overwrites an existing destination file.
+
+Imported content is stored in `~/Library/Application Support/local.findermenu/DocumentTemplates/`; removing a template removes only the managed copy, not the original selected document or any files made from it.
 
 ## Install
 
@@ -125,7 +138,7 @@ Open **Finder Menu** from Spotlight or your Applications folder, or run `finder-
 - choose whether the menu also appears on external and network drives (it does by default)
 - turn the menu's icons on or off (by default they follow Finder: on in macOS 26 and later, off before)
 - pick the terminal for **Open Terminal Here**. Automatic uses the first one installed, in this order: iTerm2, Ghostty, Warp, WezTerm, kitty, Alacritty, Terminal. **Other App…** lets you pick any app.
-- remove [New File templates](#new-file-templates)
+- import, replace or remove [New File templates](#new-file-templates)
 
 It also shows the version you have and links to this page. **About Finder Menu** in the app menu shows the same.
 
@@ -188,7 +201,7 @@ From source:
 - `Sources/FinderMenuExtension` is a [Finder Sync extension](https://developer.apple.com/documentation/findersync) that adds the menu items to every folder. Finder only asks it about the drives it lists, so it lists every mounted drive and updates the list when one is mounted or ejected. Finder extensions must run sandboxed, so this part only reads the clicked folder and copies paths and names.
 - `Sources/FinderMenu` is a small helper app that isn't sandboxed and has no Dock icon. The extension hands it actions through a `findermenu://` URL, and the helper ignores those URLs from anything else. It creates the files, opens the terminal and moves the Finder window, then quits.
 - `Sources/Shared/Settings.swift` holds the list of menu items and reads the settings; `Sources/FinderMenu/SettingsWindow.swift` is the settings window. The helper writes the settings, and the extension only reads them.
-- `Sources/Shared/Templates.swift` holds the New File templates (saved file names). The extension builds the New File submenu from them, and the helper looks up the chosen template by id, so the file name never travels in the URL.
+- `Sources/Shared/Templates.swift` holds the New File template metadata and manages local document copies. The extension builds the New File submenu from metadata, and the helper looks up the chosen template by id, so neither the file name nor the template contents travel in the URL.
 - `Sources/Shared/Editors.swift` is the IDE list. The extension builds the submenu from it, and the helper refuses links naming any app that isn't on it.
 - `scripts/build.sh` compiles and signs the app; `scripts/finder-menu enable|disable` copies it into `~/Applications` and turns the extension on or off. `install.sh`, `uninstall.sh` and the Homebrew formula all use these two.
 - `Resources/*.lproj` holds the translations, one folder per language. `scripts/build.sh` copies them into both the helper and the extension, because the extension shows the menu titles.
@@ -203,7 +216,7 @@ You build Finder Menu yourself from this source, so there's no downloaded app to
 - **No network access.** There's no networking code, so nothing is sent anywhere: no telemetry, no analytics, no update checks.
 - **Small enough to read.** About 900 lines of Swift and 185 lines of shell scripts (`install.sh`, `uninstall.sh` and `scripts/`). Read them before you run them.
 - **Sandboxed Finder extension.** It can't read your files. It only gets the folder you right-click, the items you select, the list of mounted drives and which app owns the window under the pointer (to tell Finder from an Open or Save dialog; never a window's title or contents), plus read-only access to Finder Menu's own settings (which items to show, where, and with or without icons, plus any New File templates).
-- **The helper only acts when you pick a menu item.** It creates an empty file with the name you type or a template name you saved (never overwriting anything), opens a terminal or an app in a folder, or moves the Finder window up a level.
+- **The helper only acts when you pick a menu item or import a template in settings.** It creates an empty file or copies saved document contents (never overwriting anything), opens a terminal or an app in a folder, or moves the Finder window up a level. Imported document copies remain on your Mac; their contents are not available to the Finder extension.
 - **Links from other apps are ignored.** The extension sends actions to the helper as `findermenu://` links. Other apps can send those links too, and so can a website after your browser asks you. Opening a folder they choose in a terminal or IDE could run code from it, so the helper checks the code signature of whatever sent each link and ignores any that didn't come from its own Finder extension. On top of that, it only acts on folders that exist, only opens apps from its built-in IDE list (or one you pick yourself), asks before a custom New File, and for templates only uses a file name you already saved (never taken from the URL).
 - **One permission.** Go to Parent Folder asks once to control Finder. Finder Menu doesn't ask for Full Disk Access, Accessibility or anything else.
 - **Signed locally, not notarized.** `install.sh` signs the build on your Mac ("Sign to Run Locally"). It isn't notarized by Apple, because there's no download for Apple to check.

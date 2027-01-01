@@ -50,3 +50,18 @@
 "No templates yet." = "Todavía no hay plantillas.";
 "Remove" = "Eliminar";
 "Remove All" = "Eliminar todo";
+
+/* Document templates */
+"Choose an existing, regular document file." = "Elige un archivo de documento existente que sea un archivo normal.";
+"Choose a valid filename with the document’s original extension." = "Elige un nombre de archivo válido con la extensión original del documento.";
+"A template with this filename already exists." = "Ya existe una plantilla con este nombre de archivo.";
+"Couldn't read the document template." = "No se pudo leer la plantilla de documento.";
+"Import Document Template…" = "Importar plantilla de documento…";
+"Document" = "Documento";
+"Choose an existing file to use as a document template." = "Elige un archivo existente para usarlo como plantilla de documento.";
+"Import Document Template" = "Importar plantilla de documento";
+"Choose the default filename for new copies of this document." = "Elige el nombre de archivo predeterminado para las nuevas copias de este documento.";
+"Import" = "Importar";
+"Replace existing template?" = "¿Reemplazar la plantilla existente?";
+"Replace" = "Reemplazar";
+"Couldn't import the document template." = "No se pudo importar la plantilla de documento.";

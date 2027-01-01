@@ -50,3 +50,18 @@
 "No templates yet." = "Ще немає шаблонів.";
 "Remove" = "Видалити";
 "Remove All" = "Видалити всі";
+
+/* Document templates */
+"Choose an existing, regular document file." = "Виберіть наявний звичайний файл документа.";
+"Choose a valid filename with the document’s original extension." = "Виберіть допустиму назву файлу з початковим розширенням документа.";
+"A template with this filename already exists." = "Шаблон із такою назвою файлу вже існує.";
+"Couldn't read the document template." = "Не вдалося прочитати шаблон документа.";
+"Import Document Template…" = "Імпортувати шаблон документа…";
+"Document" = "Документ";
+"Choose an existing file to use as a document template." = "Виберіть наявний файл для використання як шаблону документа.";
+"Import Document Template" = "Імпортувати шаблон документа";
+"Choose the default filename for new copies of this document." = "Виберіть типову назву файлу для нових копій цього документа.";
+"Import" = "Імпортувати";
+"Replace existing template?" = "Замінити наявний шаблон?";
+"Replace" = "Замінити";
+"Couldn't import the document template." = "Не вдалося імпортувати шаблон документа.";

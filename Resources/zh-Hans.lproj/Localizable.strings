@@ -50,3 +50,18 @@
 "No templates yet." = "暂无模板。";
 "Remove" = "移除";
 "Remove All" = "全部移除";
+
+/* Document templates */
+"Choose an existing, regular document file." = "请选择一个现有的普通文档文件。";
+"Choose a valid filename with the document’s original extension." = "请选择有效的文件名，并保留文档的原始扩展名。";
+"A template with this filename already exists." = "具有此文件名的模板已存在。";
+"Couldn't read the document template." = "无法读取文档模板。";
+"Import Document Template…" = "导入文档模板…";
+"Document" = "文档";
+"Choose an existing file to use as a document template." = "请选择一个现有文件作为文档模板。";
+"Import Document Template" = "导入文档模板";
+"Choose the default filename for new copies of this document." = "请选择此文档新副本的默认文件名。";
+"Import" = "导入";
+"Replace existing template?" = "替换现有模板？";
+"Replace" = "替换";
+"Couldn't import the document template." = "无法导入文档模板。";

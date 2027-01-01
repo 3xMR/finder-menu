@@ -139,11 +139,19 @@ final class SettingsWindowController: NSWindowController {
                 templatesStack.addArrangedSubview(row)
             }
         }
+        let importButton = smallButton(NSLocalizedString("Import Document Template…", comment: ""),
+                                       action: #selector(importDocumentTemplate(_:)))
+        let importRow = NSStackView(views: [importButton, NSView()])
+        importRow.alignment = .centerY
+        importRow.distribution = .fill
+        templatesStack.addArrangedSubview(importRow)
         resizeToFit()
     }
 
     private func templateRow(_ template: FileTemplate) -> NSView {
-        let name = NSTextField(labelWithString: template.filename)
+        let type = NSLocalizedString("Document", comment: "")
+        let name = NSTextField(labelWithString: template.hasDocument ? "\(template.filename) — \(type)" : template.filename)
+        name.toolTip = template.filename
         name.translatesAutoresizingMaskIntoConstraints = false
         name.setContentHuggingPriority(.defaultLow, for: .horizontal)
         name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -185,8 +193,58 @@ final class SettingsWindowController: NSWindowController {
     }
 
     @objc private func removeAllTemplates(_ sender: Any?) {
-        fileTemplates = []
+        removeAllFileTemplates()
         reloadTemplates()
+    }
+
+    @objc private func importDocumentTemplate(_ sender: Any?) {
+        let panel = NSOpenPanel()
+        panel.message = NSLocalizedString("Choose an existing file to use as a document template.", comment: "")
+        panel.prompt = NSLocalizedString("Choose", comment: "")
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let source = panel.url else { return }
+
+        var proposedName = source.lastPathComponent
+        var problem: String?
+        while true {
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("Import Document Template", comment: "")
+            let prompt = NSLocalizedString("Choose the default filename for new copies of this document.", comment: "")
+            alert.informativeText = (problem.map { $0 + "\n\n" } ?? "") + prompt
+            alert.addButton(withTitle: NSLocalizedString("Import", comment: ""))
+            alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+            let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
+            field.stringValue = proposedName
+            alert.accessoryView = field
+            alert.window.initialFirstResponder = field
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            proposedName = field.stringValue
+            guard let filename = documentTemplateFilename(proposedName, matching: source) else {
+                problem = DocumentTemplateError.invalidFilename.localizedDescription
+                continue
+            }
+
+            let replacing = fileTemplates.contains { $0.filename == filename }
+            if replacing {
+                let confirm = NSAlert()
+                confirm.messageText = NSLocalizedString("Replace existing template?", comment: "")
+                confirm.informativeText = filename
+                confirm.addButton(withTitle: NSLocalizedString("Replace", comment: ""))
+                confirm.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+                guard confirm.runModal() == .alertFirstButtonReturn else { return }
+            }
+            do {
+                try importFileTemplate(from: source, filename: filename, replacingExisting: replacing)
+                reloadTemplates()
+            } catch {
+                let failure = NSAlert(error: error)
+                failure.messageText = NSLocalizedString("Couldn't import the document template.", comment: "")
+                failure.runModal()
+            }
+            return
+        }
     }
 
     @objc private func toggleItem(_ sender: NSButton) {

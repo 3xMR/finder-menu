@@ -50,3 +50,18 @@
 "No templates yet." = "Nessun modello ancora.";
 "Remove" = "Rimuovi";
 "Remove All" = "Rimuovi tutti";
+
+/* Document templates */
+"Choose an existing, regular document file." = "Scegli un file di documento esistente di tipo normale.";
+"Choose a valid filename with the document’s original extension." = "Scegli un nome file valido con l’estensione originale del documento.";
+"A template with this filename already exists." = "Esiste già un modello con questo nome file.";
+"Couldn't read the document template." = "Impossibile leggere il modello di documento.";
+"Import Document Template…" = "Importa modello di documento…";
+"Document" = "Documento";
+"Choose an existing file to use as a document template." = "Scegli un file esistente da utilizzare come modello di documento.";
+"Import Document Template" = "Importa modello di documento";
+"Choose the default filename for new copies of this document." = "Scegli il nome file predefinito per le nuove copie di questo documento.";
+"Import" = "Importa";
+"Replace existing template?" = "Sostituire il modello esistente?";
+"Replace" = "Sostituisci";
+"Couldn't import the document template." = "Impossibile importare il modello di documento.";

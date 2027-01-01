@@ -50,3 +50,18 @@
 "No templates yet." = "No templates yet.";
 "Remove" = "Remove";
 "Remove All" = "Remove All";
+
+/* Document templates */
+"Choose an existing, regular document file." = "Choose an existing, regular document file.";
+"Choose a valid filename with the document’s original extension." = "Choose a valid filename with the document’s original extension.";
+"A template with this filename already exists." = "A template with this filename already exists.";
+"Couldn't read the document template." = "Couldn't read the document template.";
+"Import Document Template…" = "Import Document Template…";
+"Document" = "Document";
+"Choose an existing file to use as a document template." = "Choose an existing file to use as a document template.";
+"Import Document Template" = "Import Document Template";
+"Choose the default filename for new copies of this document." = "Choose the default filename for new copies of this document.";
+"Import" = "Import";
+"Replace existing template?" = "Replace existing template?";
+"Replace" = "Replace";
+"Couldn't import the document template." = "Couldn't import the document template.";

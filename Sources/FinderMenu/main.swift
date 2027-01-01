@@ -219,10 +219,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // One click from the New File submenu: use the template's name, and if that name is taken,
     // pick the next free name the way Finder does (notes.md → notes 2.md).
     private func newFile(in dir: String, from template: FileTemplate) {
-        createFile(in: dir, suggested: unusedFilename(template.filename, in: dir), ask: false)
+        do {
+            let contents = try DocumentTemplateStorage.standard.contents(for: template)
+            createFile(in: dir, suggested: unusedFilename(template.filename, in: dir), ask: false,
+                       contents: contents, documentTemplate: template.hasDocument ? template : nil)
+        } catch {
+            // A missing or unreadable managed document must never silently become an invalid empty file.
+            let alert = NSAlert(error: error)
+            alert.messageText = NSLocalizedString("Couldn't read the document template.", comment: "")
+            RunLoop.main.perform(inModes: [.modalPanel]) { NSApp.activate(ignoringOtherApps: true) }
+            alert.runModal()
+        }
     }
 
-    private func createFile(in dir: String, suggested: String, ask: Bool) {
+    private func createFile(in dir: String, suggested: String, ask: Bool, contents: Data = Data(),
+                            documentTemplate: FileTemplate? = nil) {
         var name = suggested
         var saveAsTemplate = false
         var problem: String?
@@ -232,18 +243,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let inString = String(format: inFormat, (dir as NSString).abbreviatingWithTildeInPath)
                 let info = (problem.map { $0 + "\n\n" } ?? "") + inString
                 guard let options = askFileName(info: info, suggested: name,
-                                                saveAsTemplate: saveAsTemplate) else { return }
+                                                saveAsTemplate: saveAsTemplate,
+                                                allowSavingTemplate: documentTemplate == nil) else { return }
                 name = options.name.trimmingCharacters(in: .whitespacesAndNewlines)
                 saveAsTemplate = options.saveAsTemplate
             }
-            let full = (dir as NSString).appendingPathComponent(name)
             if !isValidFilename(name) {
                 problem = NSLocalizedString("⚠️ That isn't a valid file name.", comment: "")
                 continue
             }
+            if let documentTemplate {
+                guard let validName = documentTemplateFilename(name, matching: URL(fileURLWithPath: documentTemplate.filename)) else {
+                    problem = DocumentTemplateError.invalidFilename.localizedDescription
+                    continue
+                }
+                name = validName
+            }
+            let full = (dir as NSString).appendingPathComponent(name)
             do {
                 // A separate existence check cannot prevent another process from creating the same path.
-                try Data().write(to: URL(fileURLWithPath: full), options: .withoutOverwriting)
+                try writeNewFile(contents, to: URL(fileURLWithPath: full))
                 if saveAsTemplate { saveFileTemplate(filename: name) }
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: full)])
                 return
@@ -261,7 +280,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         var saveAsTemplate: Bool
     }
 
-    private func askFileName(info: String, suggested: String, saveAsTemplate: Bool) -> NewFileOptions? {
+    private func askFileName(info: String, suggested: String, saveAsTemplate: Bool,
+                             allowSavingTemplate: Bool) -> NewFileOptions? {
         let alert = NSAlert()
         alert.messageText = NSLocalizedString("New File", comment: "")
         alert.informativeText = info
@@ -278,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let saveBox = NSButton(checkboxWithTitle: NSLocalizedString("Save as template", comment: ""), target: nil, action: nil)
         saveBox.state = saveAsTemplate ? .on : .off
 
-        let stack = NSStackView(views: [field, saveBox])
+        let stack = NSStackView(views: allowSavingTemplate ? [field, saveBox] : [field])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
@@ -291,7 +311,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // with no windows on screen. So ask once the alert is showing, or typing still goes to Finder.
         RunLoop.main.perform(inModes: [.modalPanel]) { NSApp.activate(ignoringOtherApps: true) }
         guard alert.runModal() == .alertFirstButtonReturn else { return nil }
-        return NewFileOptions(name: field.stringValue, saveAsTemplate: saveBox.state == .on)
+        return NewFileOptions(name: field.stringValue, saveAsTemplate: allowSavingTemplate && saveBox.state == .on)
     }
 }
 

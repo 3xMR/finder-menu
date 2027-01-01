@@ -50,3 +50,18 @@
 "No templates yet." = "هنوز الگویی وجود ندارد.";
 "Remove" = "حذف";
 "Remove All" = "حذف همه";
+
+/* Document templates */
+"Choose an existing, regular document file." = "یک فایل سند عادی و موجود را انتخاب کنید.";
+"Choose a valid filename with the document’s original extension." = "نام فایل معتبری با پسوند اصلی سند انتخاب کنید.";
+"A template with this filename already exists." = "الگویی با این نام فایل از قبل وجود دارد.";
+"Couldn't read the document template." = "خواندن الگوی سند ممکن نبود.";
+"Import Document Template…" = "وارد کردن الگوی سند…";
+"Document" = "سند";
+"Choose an existing file to use as a document template." = "یک فایل موجود را برای استفاده به‌عنوان الگوی سند انتخاب کنید.";
+"Import Document Template" = "وارد کردن الگوی سند";
+"Choose the default filename for new copies of this document." = "نام فایل پیش‌فرض را برای نسخه‌های جدید این سند انتخاب کنید.";
+"Import" = "وارد کردن";
+"Replace existing template?" = "الگوی موجود جایگزین شود؟";
+"Replace" = "جایگزینی";
+"Couldn't import the document template." = "وارد کردن الگوی سند ممکن نبود.";

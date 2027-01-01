@@ -65,3 +65,5 @@
 "Replace existing template?" = "Заменить существующий шаблон?";
 "Replace" = "Заменить";
 "Couldn't import the document template." = "Не удалось импортировать шаблон документа.";
+
+"Move" = "Переместить";

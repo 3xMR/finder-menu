@@ -35,6 +35,8 @@ func makeTempFolder() throws -> String {
 
 let tests: [(name: String, run: () throws -> Void)] = [
     ("file names", testValidFilenames),
+    ("move files and folders", testMove),
+    ("move clipboard and menu", testMoveMenu),
     ("document template metadata", testDocumentTemplateMetadata),
     ("document template storage", testDocumentTemplateStorage),
     ("unused file names", testUnusedFilename),

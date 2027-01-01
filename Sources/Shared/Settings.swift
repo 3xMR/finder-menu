@@ -10,6 +10,7 @@ let settings: UserDefaults = Bundle.main.bundleIdentifier == settingsDomain
 // The right-click menu's items, in menu order. The settings window lists them; the extension skips hidden ones.
 let menuItems: [(id: String, title: String, symbol: String)] = [
     ("new-file", "New File…", "doc.badge.plus"),
+    ("move", "Move", "folder.badge.arrow.forward"),
     ("terminal", "Open Terminal Here", "terminal"),
     ("open-with", "Open Folder With", "arrow.up.forward.app"),
     ("copy-path", "Copy Path", "doc.on.doc"),

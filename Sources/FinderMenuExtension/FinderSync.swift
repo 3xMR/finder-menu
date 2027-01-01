@@ -34,6 +34,7 @@ class FinderMenuSync: FIFinderSync {
         guard menuKind == .contextualMenuForContainer || menuKind == .contextualMenuForItems else { return nil }
         Self.inOpenOrSaveDialog = Self.isOpenOrSaveDialog()
         let menu = NSMenu(title: "")
+        var lastGroup: Int?
         for item in menuItems where !isHidden(item.id) {
             let entry = NSMenuItem(title: NSLocalizedString(item.title, comment: ""), action: nil, keyEquivalent: "")
             switch item.id {
@@ -45,6 +46,14 @@ class FinderMenuSync: FIFinderSync {
                     entry.title = NSLocalizedString("New File", comment: "")
                     entry.submenu = Self.newFileMenu(templates)
                 }
+            case "move":
+                let board = NSPasteboard.general
+                guard menuKind == .contextualMenuForContainer, !Self.inOpenOrSaveDialog,
+                      currentFolder?.isFileURL == true, board.types?.contains(.fileURL) == true else { continue }
+                entry.tag = board.changeCount
+                entry.action = #selector(moveFiles(_:))
+                entry.keyEquivalent = "x"
+                entry.keyEquivalentModifierMask = .command
             case "terminal": entry.action = #selector(openTerminal(_:))
             case "open-with": entry.submenu = Self.openWithMenu()
             case "copy-path": entry.action = #selector(copyPath(_:))
@@ -55,6 +64,9 @@ class FinderMenuSync: FIFinderSync {
             default: continue
             }
             entry.image = Self.symbol(item.symbol)
+            let group = menuGroup(item.id)
+            if let lastGroup, lastGroup != group { Self.addDivider(to: menu) }
+            lastGroup = group
             menu.addItem(entry)
         }
         return menu.items.isEmpty ? nil : menu
@@ -120,6 +132,25 @@ class FinderMenuSync: FIFinderSync {
         return flat
     }
 
+    // Older Finder versions can render a separator as an empty row. A disabled
+    // text rule survives Finder's menu copy, including when icons are hidden.
+    static func addDivider(to menu: NSMenu) {
+        if #available(macOS 27, *) {
+            menu.addItem(.separator())
+        } else {
+            let rule = menu.addItem(withTitle: String(repeating: "─", count: 18), action: nil, keyEquivalent: "")
+            rule.isEnabled = false
+        }
+    }
+
+    @objc func moveFiles(_ sender: NSMenuItem) {
+        guard let dir = currentFolder, sender.tag == NSPasteboard.general.changeCount else {
+            NSSound.beep()
+            return
+        }
+        callHelper("move", dir.path, generation: sender.tag)
+    }
+
     static func openWithMenu() -> NSMenu {
         let sub = NSMenu(title: "")
         for (i, editor) in editors.enumerated() {
@@ -128,7 +159,7 @@ class FinderMenuSync: FIFinderSync {
             item.tag = i // Finder copies the menu, so the tag is how the action knows which app was picked.
             item.image = flatten(NSWorkspace.shared.icon(forFile: appURL.path), size: NSSize(width: 16, height: 16))
         }
-        if !sub.items.isEmpty { sub.addItem(.separator()) }
+        if !sub.items.isEmpty { addDivider(to: sub) }
         sub.addItem(withTitle: NSLocalizedString("Other App…", comment: ""), action: #selector(FinderMenuSync.openWithOther(_:)), keyEquivalent: "")
             .image = symbol("ellipsis.circle")
         return sub
@@ -140,13 +171,13 @@ class FinderMenuSync: FIFinderSync {
         let sub = NSMenu(title: "")
         sub.addItem(withTitle: NSLocalizedString("New File…", comment: ""), action: #selector(FinderMenuSync.newFile(_:)), keyEquivalent: "")
             .image = symbol("doc.badge.plus")
-        sub.addItem(.separator())
+        addDivider(to: sub)
         let icon = symbol("doc") // One bitmap shared by every template item.
         for template in templates {
             sub.addItem(withTitle: template.filename, action: #selector(FinderMenuSync.newFileFromTemplate(_:)), keyEquivalent: "")
                 .image = icon
         }
-        sub.addItem(.separator())
+        addDivider(to: sub)
         sub.addItem(withTitle: NSLocalizedString("Manage Templates…", comment: ""), action: #selector(FinderMenuSync.manageTemplates(_:)), keyEquivalent: "")
             .image = symbol("gearshape")
         return sub
@@ -218,11 +249,11 @@ class FinderMenuSync: FIFinderSync {
     }
 
     // The extension is sandboxed, so file creation and app launching happen in the helper app.
-    private func callHelper(_ action: String, _ path: String? = nil, app: String? = nil, template: String? = nil) {
+    private func callHelper(_ action: String, _ path: String? = nil, app: String? = nil, template: String? = nil, generation: Int? = nil) {
         var c = URLComponents()
         c.scheme = "findermenu"
         c.host = action
-        let items = [("path", path), ("app", app), ("template", template)]
+        let items = [("path", path), ("app", app), ("template", template), ("generation", generation.map(String.init))]
             .compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
         if !items.isEmpty { c.queryItems = items }
         if let url = c.url { NSWorkspace.shared.open(url) }

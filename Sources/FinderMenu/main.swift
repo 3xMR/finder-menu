@@ -23,6 +23,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let path = c.queryItems?.first(where: { $0.name == "path" })?.value,
                   let dir = folder(for: path) else { continue }
             switch c.host {
+            case "move":
+                // Never fall back to a parent if the destination disappeared or became a file.
+                guard dir == path, !isHidden("move"),
+                      let value = c.queryItems?.first(where: { $0.name == "generation" })?.value,
+                      let generation = Int(value),
+                      let files = copiedFiles(on: .general, generation: generation) else {
+                    NSSound.beep()
+                    continue
+                }
+                do {
+                    try moveFiles(files, into: URL(fileURLWithPath: dir))
+                } catch {
+                    NSApp.activate(ignoringOtherApps: true)
+                    NSAlert(error: error).runModal()
+                }
             case "newfile":
                 // The file name comes from saved settings, not the URL — only the template id travels in the link.
                 let templateID = c.queryItems?.first(where: { $0.name == "template" })?.value

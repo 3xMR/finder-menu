@@ -65,3 +65,5 @@
 "Replace existing template?" = "Vorhandene Vorlage ersetzen?";
 "Replace" = "Ersetzen";
 "Couldn't import the document template." = "Die Dokumentvorlage konnte nicht importiert werden.";
+
+"Move" = "Bewegen";

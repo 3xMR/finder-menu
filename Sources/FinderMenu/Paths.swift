@@ -42,3 +42,37 @@ func unusedFilename(_ filename: String, in dir: String) -> String {
 func appleScriptString(_ s: String) -> String {
     "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
 }
+
+// Validate the whole selection before moving anything. Keep symlinks as links.
+// FileManager also refuses existing destinations at the time of each move.
+func moveFiles(_ sources: [URL], into directory: URL) throws {
+    let fm = FileManager.default
+    let dest = directory.resolvingSymlinksInPath()
+    guard directory.isFileURL, try dest.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+        throw CocoaError(.fileNoSuchFile)
+    }
+    var targets = Set<String>()
+    var folders = [URL]()
+    for source in sources {
+        guard source.isFileURL, source.path != "/", !source.lastPathComponent.isEmpty else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
+        let target = dest.appendingPathComponent(source.lastPathComponent)
+        guard targets.insert(target.path).inserted,
+              (try? fm.attributesOfItem(atPath: target.path)) == nil else {
+            throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: target.path])
+        }
+        let attrs = try fm.attributesOfItem(atPath: source.path)
+        if attrs[.type] as? FileAttributeType == .typeDirectory { folders.append(source) }
+    }
+    for folder in folders {
+        let root = folder.resolvingSymlinksInPath().path
+        let parents = [dest] + sources.map { $0.deletingLastPathComponent().resolvingSymlinksInPath() }
+        guard !parents.contains(where: { $0.path == root || $0.path.hasPrefix(root + "/") }) else {
+            throw CocoaError(.fileWriteInvalidFileName, userInfo: [NSFilePathErrorKey: folder.path])
+        }
+    }
+    for source in sources {
+        try fm.moveItem(at: source, to: dest.appendingPathComponent(source.lastPathComponent))
+    }
+}

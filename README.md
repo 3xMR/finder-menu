@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>The right-click options macOS is missing.</b><br>
-  New File, Open Terminal Here, Open Folder With, Copy Path and Go to Parent Folder, in Finder's own menu.
+  New File, Move, Open Terminal Here, Open Folder With, Copy Path and Go to Parent Folder, in Finder's own menu.
 </p>
 
 <p align="center">
@@ -68,6 +68,18 @@ Right-clicking a file or folder works too: **Copy Path** and **Copy Name** copy 
 The menu also appears on external drives, disk images and network shares (such as SMB), not just your Mac's own disk.
 
 On macOS 26 and later the items have icons, like Finder's own. On earlier versions Finder's items have none, so Finder Menu's don't either. The same goes for other apps' Open and Save dialogs, which show the menu too: their own items have no icons. You can turn them on or off with **Show icons** in [settings](#settings).
+
+## Move copied files and folders
+
+1. Select files or folders in Finder and press **⌘C**.
+2. Open the destination and right-click its background.
+3. Choose **Move**. For a keyboard-only move, use Finder’s **⌥⌘V**. **⌘V** still pastes a copy.
+
+The extension requests **⌘X** while the context menu is open. Finder controls whether that key equivalent works. No keyboard listener runs, and the extension cannot bind keys when its menu is closed. For an optional single-item shortcut, go to System Settings → Keyboard → Keyboard Shortcuts → App Shortcuts, choose Finder and assign **⌘X** to **Move Item Here** using the exact localized title in Finder’s Edit menu with Option held. This can conflict with Cut when editing text. Finder changes the title for multiple items.
+
+Move appears when the clipboard advertises file URLs. You can hide it in settings. The helper checks for name conflicts before moving the selection and stops on errors. If an error occurs during a batch, earlier moves may already have completed. The helper uses filesystem moves, so Finder’s Undo history does not cover them.
+
+Finder controls the position of the extension’s commands. The extension groups related actions and draws disabled text lines on systems before macOS 27 where native dividers can appear as gaps.
 
 ## New File templates
 
@@ -215,8 +227,8 @@ You build Finder Menu yourself from this source, so there's no downloaded app to
 
 - **No network access.** There's no networking code, so nothing is sent anywhere: no telemetry, no analytics, no update checks.
 - **Small enough to read.** About 900 lines of Swift and 185 lines of shell scripts (`install.sh`, `uninstall.sh` and `scripts/`). Read them before you run them.
-- **Sandboxed Finder extension.** It can't read your files. It only gets the folder you right-click, the items you select, the list of mounted drives and which app owns the window under the pointer (to tell Finder from an Open or Save dialog; never a window's title or contents), plus read-only access to Finder Menu's own settings (which items to show, where, and with or without icons, plus any New File templates).
-- **The helper only acts when you pick a menu item or import a template in settings.** It creates an empty file or copies saved document contents (never overwriting anything), opens a terminal or an app in a folder, or moves the Finder window up a level. Imported document copies remain on your Mac; their contents are not available to the Finder extension.
+- **Sandboxed Finder extension.** It can't read your files. It checks the clipboard types and change count for Move. It also gets the folder you right-click, the items you select, the list of mounted drives and which app owns the window under the pointer (to tell Finder from an Open or Save dialog; never a window's title or contents), plus read-only access to Finder Menu's own settings (which items to show, where, and with or without icons, plus any New File templates).
+- **The helper only acts when you pick a menu item or import a template in settings.** For Move, it reads file URLs from the unchanged clipboard and moves those items into the clicked folder. It also creates an empty file or copies saved document contents (never overwriting anything), opens a terminal or an app in a folder, or moves the Finder window up a level. Imported document copies remain on your Mac; their contents are not available to the Finder extension.
 - **Links from other apps are ignored.** The extension sends actions to the helper as `findermenu://` links. Other apps can send those links too, and so can a website after your browser asks you. Opening a folder they choose in a terminal or IDE could run code from it, so the helper checks the code signature of whatever sent each link and ignores any that didn't come from its own Finder extension. On top of that, it only acts on folders that exist, only opens apps from its built-in IDE list (or one you pick yourself), asks before a custom New File, and for templates only uses a file name you already saved (never taken from the URL).
 - **One permission.** Go to Parent Folder asks once to control Finder. Finder Menu doesn't ask for Full Disk Access, Accessibility or anything else.
 - **Signed locally, not notarized.** `install.sh` signs the build on your Mac ("Sign to Run Locally"). It isn't notarized by Apple, because there's no download for Apple to check.

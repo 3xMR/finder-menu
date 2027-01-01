@@ -65,3 +65,5 @@
 "Replace existing template?" = "¿Reemplazar la plantilla existente?";
 "Replace" = "Reemplazar";
 "Couldn't import the document template." = "No se pudo importar la plantilla de documento.";
+
+"Move" = "Mover";
